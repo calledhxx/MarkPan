@@ -31,4 +31,4 @@
 <attribute_array> ::= <attribute_item> ("," <attribute_array> | epsilon)
 <attribute> ::= "{" (<attribute_array> | epsilon) "}"
 
-<head_sentence> ::= "head" ((<spaces> | epsilon) <attribute> | epsilon) <spaces> <any>
+<head_sentence> ::= "head" ((<spaces> | epsilon) <attribute> (<spaces> | epsilon) <any> | <spaces> <any>)
