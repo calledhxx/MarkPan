@@ -25,10 +25,11 @@
 
 <value> ::= <value_string> | <value_number> | <value_float> | <value_dimension>
 
-<all_heads> ::= "head" | "paragraph" | "image" | "h" | "p" | "img"
+<head> ::= "head" | "paragraph" | "image" | "h" | "p" | "img"
+<body> ::= <any>
 
 <attribute_item> ::= (<spaces> | epsilon) <key> (<spaces> | epsilon) "=" (<spaces> | epsilon) (<key> | <value>) (<spaces> | epsilon)
 <attribute_array> ::= <attribute_item> ("," <attribute_array> | epsilon)
 <attribute> ::= "{" (<attribute_array>) "}"
 
-<head_sentence> ::= "head" ((<spaces> | epsilon) <attribute> (<spaces> | epsilon) <any> | <spaces> <any>)
+<sentence> ::= <head> ((<spaces> | epsilon) <attribute> (<spaces> | epsilon) <body> | <spaces> <body>)
