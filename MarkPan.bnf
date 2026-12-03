@@ -27,8 +27,8 @@
 
 <all_heads> ::= "head" | "paragraph" | "image" | "h" | "p" | "img"
 
-<attribute_item> ::= <key> "=" (<key> | <value>)
+<attribute_item> ::= (<spaces> | epsilon) <key> (<spaces> | epsilon) "=" (<spaces> | epsilon) (<key> | <value>) (<spaces> | epsilon)
 <attribute_array> ::= <attribute_item> ("," <attribute_array> | epsilon)
-<attribute> ::= "{" (<attribute_array> | epsilon) "}"
+<attribute> ::= "{" (<spaces> | <attribute_array> | epsilon) "}"
 
 <head_sentence> ::= "head" ((<spaces> | epsilon) <attribute> (<spaces> | epsilon) <any> | <spaces> <any>)
