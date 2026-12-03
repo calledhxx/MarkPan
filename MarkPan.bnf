@@ -1,7 +1,7 @@
 <character_letter> ::= "a"|"A"|"b"|"B"|"c"|"C"|"d"|"D"|"e"|"E"|"f"|"F"|"g"|"G"|"h"|"H"|"i"|"I"|"j"|"J"|"k"|"K"|"l"|"L"|"m"|"M"|"n"|"N"|"o"|"O"|"p"|"P"|"q"|"Q"|"r"|"R"|"s"|"S"|"t"|"T"|"u"|"U"|"v"|"V"|"w"|"W"|"x"|"X"|"y"|"Y"|"z"|"Z"|"_"
 <character_number> ::= "0"|"1"|"2"|"3"|"4"|"5"|"6"|"7"|"8"|"9"
 
-<any_head> ::= (<character_number> | <character_letter> |  "+" | "-" | "*" | "/" | "!" | "@" | "#" | "$" | "%" | "^" | "&" | "|" | ",")
+<any_head> ::= (<character_number> | <character_letter> |  "+" | "-" | "*" | "/" | "!" | "@" | "#" | "$" | "%" | "^" | "&" | "|" | "," | ".")
 <any_body> ::= (<any_head> | " ") (<any_body> | epsilon)
 <any> ::= <any_head> (<any_body> | epsilon)
 <spaces> ::= " " (<spaces> | epsilon)
@@ -29,6 +29,6 @@
 
 <attribute_item> ::= (<spaces> | epsilon) <key> (<spaces> | epsilon) "=" (<spaces> | epsilon) (<key> | <value>) (<spaces> | epsilon)
 <attribute_array> ::= <attribute_item> ("," <attribute_array> | epsilon)
-<attribute> ::= "{" (<spaces> | <attribute_array> | epsilon) "}"
+<attribute> ::= "{" (<attribute_array>) "}"
 
 <head_sentence> ::= "head" ((<spaces> | epsilon) <attribute> (<spaces> | epsilon) <any> | <spaces> <any>)
