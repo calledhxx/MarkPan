@@ -222,7 +222,7 @@ object_carrier_t stream_to_objects(FILE * const stream, char const FLAG_OF_END)
 
         last_c = c;
         last_ctype = ctype;
-    } while (c == FLAG_OF_END);
+    } while (c != FLAG_OF_END);
 
     return result;
 }
