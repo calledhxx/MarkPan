@@ -71,7 +71,7 @@ object_carrier_t stream_to_objects(FILE * const stream, char const FLAG_OF_END)
         head_attribute_t HeadAttributes;
         dimension_t Dimension ;
 
-        int Handler;
+        unsigned int Handler;
     } state = {0};
 
     char * name = 0;
