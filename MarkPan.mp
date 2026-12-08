@@ -1,24 +1,10 @@
-Hello "world"
+@document=html
+@title=My website
 
-@section1
-head "Hello World"
-In this town,everybody goes out partying except me.
-Hush! Hush! Hush!
+#home
+head {color = red} Hello, World
+p In this town everybody goes out partying except me Huss Huss Huss
+go to about:link->#about
+click (here:#about)
 
-\head \"Hello \world"
-
-head im red
-
-Next Page => to (id section2)
-
-@section2
-head It's Section 2
-
-*Italic* **Bold** ***Italic and Bold***
-
-There's only ({color=red}me) in red
-
-Time Now: (time)
-
-Preview <= tip Previewed
-Click => tip Clicked
+#about
