@@ -1,25 +1,50 @@
-leader_character ::= [a-zA-Z0-9_]
-member_character ::= leader_character | "-" | "^" | "[" | "]" | [/@!~`#$%&*=+(){}]
-
-any ::= ([#x0-#xff] - ['"])*
-spaces ::= ' '*
-
-value_string ::= '"' any '"' | "'" any "'"
-value_number ::= '-'? ([1-9] [0-9]* | '0')
-value_float ::=  value_number '.' [0-9]* | '-'? '.' [0-9]+
-value ::= value_string | value_float | value_number
-
-word ::= leader_character member_character*
-key ::= [a-zA-Z]+
+any ::= ([#x0-#xff] - ['"])+
+any_without_spaces ::= ([#x0-#xff] - ['" ])+
+spaces ::= [#x9 ]+
+newlines ::= '#xA'+
 
 head ::=
     "head" | "h" |
     "paragraph" | "p" |
     "image" | "img"
 
-
-item ::= ( spaces (key | value_string) spaces "=")? spaces (key | value) spaces
+key ::= [a-zA-Z]+
+value_string ::= '"' any? '"' | "'" any? "'"
+value_number ::= '-'? ([1-9] [0-9]* | '0')
+value_float ::=  value_number '.' [0-9]* | '-'? '.' [0-9]+
+value ::= value_string | value_float | value_number
+item ::= ( spaces? (key | value_string) spaces? "=")? spaces? (key | value) spaces?
 item_array ::= item (',' item)*
-attribute ::= '{' (item_array | spaces) '}'
+attribute ::= '{' (item_array | spaces?) '}'
 
-sentence ::= head attribute body method
+normal_section ::= any_without_spaces
+italic_section ::= "*" ([#x0-#xff] - ['"*])+ "*"
+bold_section ::= "**" ([#x0-#xff] - ['"*])+ "**"
+italic_bold_section ::= "***" ([#x0-#xff] - ['"*])+ "***"
+string_section ::= value_string
+not_head_section ::= '\' head
+not_sq_section ::= '\' "'"
+not_dq_section ::= '\' '"'
+
+section ::= /* 從上到下，由先至後 */
+    not_head_section |
+    not_sq_section |
+    not_dq_section |
+    string_section |
+    italic_bold_section |
+    bold_section |
+    italic_section |
+    normal_section
+
+raw_body ::= section (spaces? section)*
+
+body ::=
+    (raw_body |
+    sentence |
+    '[' sentence+ ']')?
+
+manner ::= "copy" | "link" | "preview"
+method ::= ':' spaces? manner spaces? "->" spaces? sentence
+
+sentence ::= head (spaces? attribute)? spaces? body (spaces? method)?
+sentences ::= (spaces? sentence newlines?)+
