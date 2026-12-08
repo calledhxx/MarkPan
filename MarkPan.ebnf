@@ -1,7 +1,8 @@
-any ::= ([#x0-#xff] - ['"])+
-any_without_spaces ::= ([#x0-#xff] - ['" ])+
+any ::= ([#x0-#x10ffff] - ['"#x9#xA])+
+any_without_spaces ::= ([#x0-#x10ffff] - ['"#x9#xA ])+
 spaces ::= [#x9 ]+
-newlines ::= '#xA'+
+newlines ::= [#xA]+
+free ::= [#x9#xA ]+
 
 head ::=
     "head" | "h" |
@@ -13,18 +14,18 @@ value_string ::= '"' any? '"' | "'" any? "'"
 value_number ::= '-'? ([1-9] [0-9]* | '0')
 value_float ::=  value_number '.' [0-9]* | '-'? '.' [0-9]+
 value ::= value_string | value_float | value_number
-item ::= ( spaces? (key | value_string) spaces? "=")? spaces? (key | value) spaces?
+item ::= ( free? (key | value_string) free? "=")? free? (key | value) free?
 item_array ::= item (',' item)*
-attribute ::= '{' (item_array | spaces?) '}'
+attribute ::= '{' (item_array | free?) '}'
 
-normal_section ::= any_without_spaces
-italic_section ::= "*" ([#x0-#xff] - ['"*])+ "*"
-bold_section ::= "**" ([#x0-#xff] - ['"*])+ "**"
-italic_bold_section ::= "***" ([#x0-#xff] - ['"*])+ "***"
+italic_section ::= "*" ([#x0-#x10ffff] - ['"*#x9#xA])+ "*"
+bold_section ::= "**" ([#x0-#x10ffff] - ['"*#x9#xA])+ "**"
+italic_bold_section ::= "***" ([#x0-#x10ffff] - ['"*#x9#xA])+ "***"
 string_section ::= value_string
 not_head_section ::= '\' head
 not_sq_section ::= '\' "'"
 not_dq_section ::= '\' '"'
+normal_section ::= any_without_spaces
 
 section ::= /* 從上到下，由先至後 */
     not_head_section |
@@ -39,12 +40,12 @@ section ::= /* 從上到下，由先至後 */
 raw_body ::= section (spaces? section)*
 
 body ::=
-    (raw_body |
+    raw_body |
     sentence |
-    '[' sentence+ ']')?
+    free? '[' sentences ']' free?
 
 manner ::= "copy" | "link" | "preview"
 method ::= ':' spaces? manner spaces? "->" spaces? sentence
 
-sentence ::= head (spaces? attribute)? spaces? body (spaces? method)?
-sentences ::= (spaces? sentence newlines?)+
+sentence ::= head (spaces? attribute)? (spaces? body)? (spaces? method)?
+sentences ::= (free? sentence)+ free?
