@@ -20,7 +20,7 @@ value_number ::= '-'? ([1-9] [0-9]* | '0')
 value_float ::=  value_number '.' [0-9]* | '-'? '.' [0-9]+
 units ::= "px" | "em" | "%"
 value_dimension ::= (value_float | value_number) units
-value ::= /* 從上到下，由先至後 */
+value ::= /* 上先下後 */
     value_string |
     value_dimension |
     value_float |
@@ -34,15 +34,13 @@ italic_section ::= "*" ([#x0-#x10ffff] - ['"*#x9#xA])+ "*"
 bold_section ::= "**" ([#x0-#x10ffff] - ['"*#x9#xA])+ "**"
 italic_bold_section ::= "***" ([#x0-#x10ffff] - ['"*#x9#xA])+ "***"
 string_section ::= value_string
-not_head_section ::= '\' head
-not_sq_section ::= '\' "'"
-not_dq_section ::= '\' '"'
+as_normal_section ::= '\' (head | "'" | '"' | '\' | '(' | ')')
+paragraph_section ::= '(' (attribute spaces?)? raw_body (spaces? method)? /* 無head視同 p 元素 且不能套娃*/ ')'
 normal_section ::= any_without_spaces
 
-section ::= /* 從上到下，由先至後 */
-    not_head_section |
-    not_sq_section |
-    not_dq_section |
+section ::= /* 上先下後 */
+    paragraph_section |
+    as_normal_section |
     string_section |
     italic_bold_section |
     bold_section |
@@ -51,15 +49,18 @@ section ::= /* 從上到下，由先至後 */
 
 raw_body ::= section (spaces? section)*
 
-body ::=
+body ::= /* 上先下後 */
     raw_body |
     sentence |
     '[' free? sentence (free sentence)* free? ']'
 
 manner ::= "copy" | "link" | "preview"
-method ::= ':' spaces? manner spaces? "->" spaces? sentence
+method ::= ':' spaces? manner spaces? "->" spaces? raw_body
 
-sentence ::= head (spaces? attribute)? (spaces? body)? (spaces? method)?
+/* order: method > head > attribute > body */
+sentence ::= /* 上先下後 */
+    head (spaces? attribute spaces? body | spaces body) (spaces? method)? |
+    (attribute spaces?)? raw_body (spaces? method)? /* 無head視同 p 元素 且不能套娃*/
 
 metadata_parent ::= "document" | "title"
 metadata_child ::= ([#x0-#x10ffff] - ['"#x9#xA @])+ (spaces? ([#x0-#x10ffff] - ['"#x9#xA @])+)*

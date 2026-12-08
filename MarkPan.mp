@@ -8,3 +8,4 @@ go to about:link->#about
 click (here:#about)
 
 #about
+img{width=100px,height=100px,alt="helloooo"} https://example.com/image
