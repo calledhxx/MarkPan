@@ -1,0 +1,25 @@
+leader_character ::= [a-zA-Z0-9_]
+member_character ::= leader_character | "-" | "^" | "[" | "]" | [/@!~`#$%&*=+(){}]
+
+any ::= ([#x0-#xff] - ['"])*
+spaces ::= ' '*
+
+value_string ::= '"' any '"' | "'" any "'"
+value_number ::= '-'? ([1-9] [0-9]* | '0')
+value_float ::=  value_number '.' [0-9]* | '-'? '.' [0-9]+
+value ::= value_string | value_float | value_number |
+
+word ::= leader_character member_character*
+key ::= [a-zA-Z]+
+
+head ::=
+    "head" | "h" |
+    "paragraph" | "p" |
+    "image" | "img"
+
+
+item ::= ( spaces (key | value_string) spaces "=")? spaces (key | value) spaces
+item_array ::= item (',' item)*
+attribute ::= '{' (item_array | spaces) '}'
+
+sentence ::= head attribute body method
