@@ -18,7 +18,33 @@ document_setting ::= "@" raw_normal spaces? "=" spaces? raw_normal
 document_area ::= document_setting (newline_required document_setting)*
 
 section_claim ::= "#" raw_normal
-normal_sentence ::= ...
+
+head ::=
+    "head" | "h" | /*越前面越先被解析*/
+    "paragraph" | "p" |
+    "image" | "img"
+
+attribute_item ::= word_normal free? "=" free? raw_normal
+attribute_item_array ::= attribute_item (free? "," free? attribute_item)*
+attribute ::= "{" free? attribute_item_array free? "}"
+
+body ::=
+    raw
+
+manner ::= "copy" | "link" | "preview"
+/*空manner表隱式paragraph (p)*/
+/*解析優先順序：manner > raw */
+method ::= "->" spaces? (manner spaces)? raw
+
+/*空head表隱式link*/
+/*解析順序 head > attribute > method > body*/
+normal_sentence ::=
+    (
+        head spaces? attribute (spaces? body)? | /*越前面越先被解析*/
+        head (spaces body)?|
+        (attribute spaces?)? body
+    ) (spaces? method)?
+
 table_sentence ::= ...
 section_content ::= (normal_sentence | table_sentence) (newline_required (normal_sentence | table_sentence))*
 section ::= section_claim (newline_required section_content)?
