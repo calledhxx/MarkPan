@@ -1,0 +1,59 @@
+spaces <- [ \t]+
+newlines <- "\n"+
+free <- [ \t\n]+
+
+newline_required <- spaces? "\n" free?
+
+# 純字組
+word_normal <- [a-zA-Z0-9_]+
+word_symbol <- ([!@#$%^&*()+{}'";.,/\:<=>?`|~\[\]] / "-")+
+word <- word_normal / word_symbol
+
+# 有空格的純字組
+raw_normal <- word_normal (spaces word_normal)*
+raw_symbol <- word_symbol (spaces word_symbol)*
+raw <- (word_normal / word_symbol) (spaces? (word_normal / word_symbol))*
+
+value_number <- "-"? [0-9]+
+value_float <- "-"? [0-9]* "." [0-9]+
+value_string <- '"' ('\\"' / ![\n"] .)* '"' / "'" ("\\'" / ![\n'] .)* "'"
+value_dimension_unit <- "px" / "%"
+value_dimension <- (value_float / value_number) value_dimension_unit
+value <- value_string / value_dimension / value_float / value_number
+
+document_setting <- "@" raw_normal spaces? "=" spaces? (value / raw_normal)
+document_area <- document_setting (newline_required document_setting)*
+
+section_claim <- "#" raw_normal
+
+head <-
+    "head" / "h" /
+    "paragraph" / "p" /
+    "image" / "img"
+
+attribute_item <- word_normal free? "=" free? (value / raw_normal)
+attribute_item_array <- attribute_item (free? "," free? attribute_item)*
+attribute <- "{" free? attribute_item_array free? "}"
+
+body <-
+    raw
+
+manner <- "copy" / "link" / "preview"
+# 空manner表隱式link
+method <- "->" spaces? (manner spaces)? raw
+
+# 空head表隱式paragraph (p)
+normal_sentence <-
+    (
+        head spaces? attribute (spaces? body)? /
+        head (spaces body)? /
+        (attribute spaces?)? body
+    ) (spaces? method)?
+
+table_sentence <- ...
+section_content <- (normal_sentence / table_sentence) (newline_required (normal_sentence / table_sentence))*
+section <- section_claim (newline_required section_content)?
+content_area <- section (newline_required section)*
+
+document <-
+    document_area newline_required content_area free? !.
