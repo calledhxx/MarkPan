@@ -43,6 +43,7 @@ manner <- "copy" / "link" / "preview"
 method <- "->" spaces? (manner spaces)? raw
 
 # 空head表隱式paragraph (p)
+# order method > head > attribute > body
 normal_sentence <-
     (
         head spaces? attribute (spaces? body)? /
