@@ -35,7 +35,7 @@ head =
     "paragraph" / "p" /
     "image" / "img")
 
-attribute_item = word_normal free? "=" free? (value / raw_normal)
+attribute_item = word_normal free? "=" free? raw_normal
 attribute_item_array = attribute_item (free? "," free? attribute_item)*
 attribute = "{" free? attribute_item_array free? "}"
 
@@ -48,11 +48,11 @@ manner = "copy" / "link" / "preview"
 method = "@" (spaces? manner spaces? "->")? spaces? raw
 
 //空head表隱式paragraph (p)
-normal_sentence = !section_claim
+normal_sentence =
     (
         head spaces? attribute (spaces? body (spaces? method)?)? /
         head (spaces body (spaces? method)?)? (&newline_required / !.) /
-        (attribute spaces?)? body (spaces? method)?
+        !"#" (attribute spaces?)? body (spaces? method)?
     )
 
 

@@ -1,0 +1,94 @@
+MarkPan {
+    document =
+        document_area newline_required content_area free? end
+
+    spacesline = (" " | "\t")+
+    newlines = "\n"+
+    free = (" " | "\t" | "\n")+
+
+    newline_required = spacesline? "\n" free?
+
+    // 純字組
+    word_normal_char = "a".."z" | "A".."Z" | digit | "_"
+
+    word_symbol_char =
+        "!" | "$" | "#" | "%" | "^" | "&" |
+        "*" | "(" | ")" | "+" | "{" | "}" |
+        "'" | "\"" | ";" | "." | "," | "/" |
+        "<" | "=" | ">" | "?" | "`" | ":" |
+        "|" | "~" | "[" | "]" | "-"
+
+    word_normal = word_normal_char+
+    word_symbol = word_symbol_char+
+    word = word_normal | word_symbol
+
+    // 有空格的純字組
+    raw_normal = word_normal (spacesline word_normal)*
+    raw_symbol = word_symbol (spacesline word_symbol)*
+
+    escaped_head = "\\" head
+
+    raw_combine = "\\\\" | "\\@" | escaped_head | word_normal | word_symbol
+
+    raw = raw_combine (spacesline? raw_combine)*
+
+    value_number = "-"? digit+
+    value_float = "-"? digit* "." digit+
+
+    value_string =
+        "\"" ("\\\"" | ~("\n" | "\"") any)* "\""  --DQ_STRING
+        | "'" ("\\'" | ~("\n" | "'") any)* "'" --SQ_STRING
+
+    value_dimension_unit = "px" | "%"
+    value_dimension = (value_float | value_number) value_dimension_unit
+
+    value =
+        value_string --VALUE_STRING
+        | value_dimension --VALUE_DIMENSION
+        | value_float --VALUE_FLOAT
+        | value_number --VALUE_NUMBER
+
+    document_setting = "&" raw_normal spacesline? "=" spacesline? (value | raw_normal)
+
+    document_area = document_setting (newline_required document_setting)*
+
+    section_claim = "#" raw_normal
+
+    head =
+        "head" | "h" |
+        "paragraph" | "p" |
+        "image" | "img"
+
+    attribute_item = word_normal free? "=" free? raw_normal
+
+    attribute_item_array = attribute_item (free? "," free? attribute_item)*
+
+    attribute = "{" free? attribute_item_array free? "}"
+
+    body = raw
+    // TODO: 完成分片
+
+    manner = "copy" | "link" | "preview"
+
+    // 空 manner 表隱式 link
+    method = "@" (spacesline? manner spacesline? "->")? spacesline? raw
+
+    // 空 head 表隱式 paragraph (p)
+    normal_sentence =
+        head spacesline? attribute (spacesline? body (spacesline? method)?)? --HEAD_ATTRIBUTE_SENTENCE
+        | head (spacesline body (spacesline? method)?)? &(newline_required | end) --HEAD_ONLY_SENTENCE
+        | ~"#" (attribute spacesline?)? body (spacesline? method)? --IMPLICIT_HEAD_SENTENCE
+
+    // table_sentence = ...
+    // TODO: 完成 Table
+
+    // section_content =
+    //     (table_sentence | normal_sentence)
+    //     (newline_required (table_sentence | normal_sentence))*
+
+    section_content = normal_sentence (newline_required normal_sentence)*
+
+    section = section_claim (newline_required section_content)?
+
+    content_area = section (newline_required section)*
+}
