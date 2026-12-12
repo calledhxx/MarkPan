@@ -1,6 +1,7 @@
-&document = html
+&document = HTML
 &title = My Website
-
 #home
-h Hello There!
-Welcome to my Website
+head Hello!
+In this town everybody gose out parting HUSH HUSH HUSH
+Link:link->#abt
+#about
