@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "peggy": "^5.1.1"
+  },
+  "type": "module"
+}
