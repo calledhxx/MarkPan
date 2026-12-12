@@ -9,7 +9,7 @@ MarkPan {
     newline_required = spacesline? "\n" free?
 
     // 純字組
-    word_normal_char = "a".."z" | "A".."Z" | digit | "_"
+    word_normal_char = letter | digit | "_"
 
     word_symbol_char =
         "!" | "$" | "#" | "%" | "^" | "&" |
