@@ -1,51 +1,54 @@
-spaces <- [ \t]+
-newlines <- "\n"+
-free <- [ \t\n]+
+document =
+    document_area newline_required content_area free? !.
 
-newline_required <- spaces? "\n" free?
+spaces = [ \t]+
+newlines = "\n"+
+free = [ \t\n]+
 
-# 純字組
-word_normal <- [a-zA-Z0-9_]+
-word_symbol <- [!$#%^&*()+{}'";.,/<=>?`:|~\[\]-]+
-word <- word_normal / word_symbol
+newline_required = spaces? "\n" free?
 
-# 有空格的純字組
-raw_normal <- word_normal (spaces word_normal)*
-raw_symbol <- word_symbol (spaces word_symbol)*
-raw_combine <- "\\\\" / "\\@" / "\\" head / word_normal / word_symbol
-raw <- raw_combine (spaces? raw_combine)*
+//純字組
+word_normal = [a-zA-Z0-9_]+
+word_symbol = [!$#%^&*()+{}'";.,/<=>?`:|~\[\]-]+
+word = word_normal / word_symbol
 
-value_number <- "-"? [0-9]+
-value_float <- "-"? [0-9]* "." [0-9]+
-value_string <- '"' ('\\"' / ![\n"] .)* '"' / "'" ("\\'" / ![\n'] .)* "'"
-value_dimension_unit <- "px" / "%"
-value_dimension <- (value_float / value_number) value_dimension_unit
-value <- value_string / value_dimension / value_float / value_number
+//有空格的純字組
+raw_normal = word_normal (spaces word_normal)*
+raw_symbol = word_symbol (spaces word_symbol)*
+raw_combine = "\\\\" / "\\@" / "\\" head / word_normal / word_symbol
+raw = raw_combine (spaces? raw_combine)*
 
-document_setting <- "&" raw_normal spaces? "=" spaces? (value / raw_normal)
-document_area <- document_setting (newline_required document_setting)*
+value_number = "-"? [0-9]+
+value_float = "-"? [0-9]* "." [0-9]+
+value_string = '"' ('\\"' / ![\n"] .)* '"' / "'" ("\\'" / ![\n'] .)* "'"
+value_dimension_unit = "px" / "%"
+value_dimension = (value_float / value_number) value_dimension_unit
+value = value_string / value_dimension / value_float / value_number
 
-section_claim <- "#" raw_normal
+document_setting = "&" raw_normal spaces? "=" spaces? (value / raw_normal)
+document_area = document_setting (newline_required document_setting)*
 
-head <-
+section_claim = "#" raw_normal
+
+head =
     ("head" / "h" /
     "paragraph" / "p" /
     "image" / "img")
 
-attribute_item <- word_normal free? "=" free? (value / raw_normal)
-attribute_item_array <- attribute_item (free? "," free? attribute_item)*
-attribute <- "{" free? attribute_item_array free? "}"
+attribute_item = word_normal free? "=" free? (value / raw_normal)
+attribute_item_array = attribute_item (free? "," free? attribute_item)*
+attribute = "{" free? attribute_item_array free? "}"
 
-body <-
+body =
     raw
-# TODO: 完成分片
+//TODO: 完成分片
 
-manner <- "copy" / "link" / "preview"
-# 空manner表隱式link
-method <- "@" (spaces? manner spaces? "->")? spaces? raw
+manner = "copy" / "link" / "preview"
+//空manner表隱式link
+method = "@" (spaces? manner spaces? "->")? spaces? raw
 
-# 空head表隱式paragraph (p)
-normal_sentence <- !section_claim
+//空head表隱式paragraph (p)
+normal_sentence = !section_claim
     (
         head spaces? attribute (spaces? body (spaces? method)?)? /
         head (spaces body (spaces? method)?)? (&newline_required / !.) /
@@ -53,11 +56,10 @@ normal_sentence <- !section_claim
     )
 
 
-table_sentence <- ...
-# TODO: 完成Table
-section_content <- (table_sentence / normal_sentence) (newline_required (table_sentence / normal_sentence))*
-section <- section_claim (newline_required section_content)?
-content_area <- section (newline_required section)*
+//table_sentence = ...
+//TODO: 完成Table
+//section_content = (table_sentence / normal_sentence) (newline_required (table_sentence / normal_sentence))*
 
-document <-
-    document_area newline_required content_area free? !.
+section_content = normal_sentence (newline_required normal_sentence)*
+section = section_claim (newline_required section_content)?
+content_area = section (newline_required section)*
