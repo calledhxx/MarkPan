@@ -17,7 +17,7 @@ MarkPan {
         "<" | "=" | "?" | "`" | ":" |
         "|" | "~" | "[" | "]" | "-" | "@"
         )+
-    word_escape = "\\" "\\" | "\\" ">" | "\\" word_normal
+    word_escape = "\\" ("\\" | ">" | word_normal)
     word = word_escape | word_normal | word_symbol
 
     no_stars_word_symbol = (
@@ -27,7 +27,7 @@ MarkPan {
             "<" | "=" | "?" | "`" | ":" |
             "|" | "~" | "[" | "]" | "-" | "@"
             )+
-    no_stars_word_escape = "\\" "\\" | "\\" ">" | "\\" "*" | "\\" word_normal
+    no_stars_word_escape = "\\" ("\\" | ">" | "*" | word_normal)
     no_stars_word = no_stars_word_escape | word_normal | no_stars_word_symbol
 
     // 有空格的純字組
