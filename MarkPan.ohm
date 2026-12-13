@@ -9,26 +9,21 @@ MarkPan {
     newline_required = spacesline? "\n" free?
 
     // 純字組
-    word_normal_char = letter | digit | "_"
-
-    word_symbol_char =
+    word_normal = (letter | digit | "_")+
+    word_symbol = (
         "!" | "$" | "#" | "%" | "^" | "&" |
         "*" | "(" | ")" | "+" | "{" | "}" |
         "'" | "\"" | ";" | "." | "," | "/" |
-        "<" | "=" | ">" | "?" | "`" | ":" |
-        "|" | "~" | "[" | "]" | "-"
-
-    word_normal = word_normal_char+
-    word_symbol = word_symbol_char+
-    word = word_normal | word_symbol
+        "<" | "=" | "?" | "`" | ":" |
+        "|" | "~" | "[" | "]" | "-" | "@"
+        )+
+    word_escape = "\\" "\\" | "\\" ">" | "\\" head
+    word = word_escape | word_normal | word_symbol
 
     // 有空格的純字組
     raw_normal = word_normal (spacesline word_normal)*
     raw_symbol = word_symbol (spacesline word_symbol)*
-
-    escaped_head = "\\" head
-
-    raw_combine = "\\\\" | "\\@" | escaped_head | word_normal | word_symbol
+    raw_combine = word_escape | word_normal | word_symbol
 
     raw = raw_combine (spacesline? raw_combine)*
 
@@ -71,7 +66,10 @@ MarkPan {
     manner = "copy" | "link" | "preview"
 
     // 空 manner 表隱式 link
-    method = "@" (spacesline? manner spacesline? "->")? spacesline? raw
+    method =
+        ">" spacesline? manner spacesline raw --MANNER_METHOD
+        | ">" spacesline? raw --IMPLICIT_MANNER_METHOD
+
 
     // 空 head 表隱式 paragraph (p)
     normal_sentence =
@@ -79,8 +77,8 @@ MarkPan {
         | head (spacesline body (spacesline? method)?)? &(newline_required | end) --HEAD_ONLY_SENTENCE
         | ~"#" (attribute spacesline?)? body (spacesline? method)? --IMPLICIT_HEAD_SENTENCE
 
-    // table_sentence = ...
-    // TODO: 完成 Table
+    table_row = "|" (body "|")+
+    table_sentence =
 
     // section_content =
     //     (table_sentence | normal_sentence)
