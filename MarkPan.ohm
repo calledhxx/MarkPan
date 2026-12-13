@@ -13,69 +13,95 @@ MarkPan {
     word_symbol = (
         "!" | "$" | "#" | "%" | "^" | "&" |
         "*" | "(" | ")" | "+" | "{" | "}" |
-        "'" | "\"" | ";" | "." | "," | "/" |
+        ";" | "." | "," | "/" |
         "<" | "=" | "?" | "`" | ":" |
         "|" | "~" | "[" | "]" | "-" | "@"
         )+
-    word_escape = "\\" "\\" | "\\" ">" | "\\" head
+    word_escape = "\\" "\\" | "\\" ">" | "\\" word_normal
     word = word_escape | word_normal | word_symbol
+
+    no_stars_word_symbol = (
+            "!" | "$" | "#" | "%" | "^" | "&" |
+            "(" | ")" | "+" | "{" | "}" |
+            ";" | "." | "," | "/" |
+            "<" | "=" | "?" | "`" | ":" |
+            "|" | "~" | "[" | "]" | "-" | "@"
+            )+
+    no_stars_word_escape = "\\" "\\" | "\\" ">" | "\\" "*" | "\\" word_normal
+    no_stars_word = no_stars_word_escape | word_normal | no_stars_word_symbol
 
     // 有空格的純字組
     raw_normal = word_normal (spacesline word_normal)*
     raw_symbol = word_symbol (spacesline word_symbol)*
-    raw_combine = word_escape | word_normal | word_symbol
+    raw = word (spacesline? word)*
+    no_stars_raw = no_stars_word (spacesline? no_stars_word)*
 
-    raw = raw_combine (spacesline? raw_combine)*
+    value_quick_match =
+        "red" |
+        "orange" |
+        "yellow" |
+        "green" |
+        "blue" |
+        "purple" |
+        "white" |
+        "black" |
+        "auto"
 
     value_number = "-"? digit+
     value_float = "-"? digit* "." digit+
-
-    value_string =
-        "\"" ("\\\"" | ~("\n" | "\"") any)* "\""  --DQ_STRING
-        | "'" ("\\'" | ~("\n" | "'") any)* "'" --SQ_STRING
+    value_string = "\"" ("\\\"" | "\\\\" | ~("\n" | "\"" | "\\") any)* "\""
 
     value_dimension_unit = "px" | "%"
     value_dimension = (value_float | value_number) value_dimension_unit
 
     value =
-        value_string --VALUE_STRING
+        value_quick_match --VALUE_QUICK_MATCH
+        | value_string --VALUE_STRING
         | value_dimension --VALUE_DIMENSION
         | value_float --VALUE_FLOAT
         | value_number --VALUE_NUMBER
 
-    document_setting = "&" raw_normal spacesline? "=" spacesline? (value | raw_normal)
+    document_setting_name = "document" | "title"
+    document_setting = "&" spacesline? document_setting_name spacesline? "=" spacesline? (raw | value_string)
 
     document_area = document_setting (newline_required document_setting)*
 
-    section_claim = "#" raw_normal
+    section_claim = "#" spacesline? raw_normal
 
     head =
         "head" | "h" |
         "paragraph" | "p" |
         "image" | "img"
 
-    attribute_item = word_normal free? "=" free? raw_normal
+    attribute_item = word_normal free? "=" free? value
 
     attribute_item_array = attribute_item (free? "," free? attribute_item)*
 
     attribute = "{" free? attribute_item_array free? "}"
 
-    body = raw
-    // TODO: 完成分片
+    italic_bold_fragment = "***" spacesline? no_stars_raw spacesline? "***"
+    bold_fragment = "**" spacesline? no_stars_raw spacesline? "**"
+    italic_fragment = "*" spacesline? no_stars_raw spacesline? "*"
+    value_string_fragment = value_string
+    raw_fragment = no_stars_word | "*"
+
+    fragment = value_string_fragment | italic_bold_fragment | bold_fragment | italic_fragment | raw_fragment
+
+    body = fragment (spacesline? fragment)*
 
     manner = "copy" | "link" | "preview"
 
     // 空 manner 表隱式 link
     method =
-        ">" spacesline? manner spacesline raw --MANNER_METHOD
-        | ">" spacesline? raw --IMPLICIT_MANNER_METHOD
+        ">" spacesline? manner spacesline body --MANNER_METHOD
+        | ">" spacesline? body --IMPLICIT_MANNER_METHOD
 
 
     // 空 head 表隱式 paragraph (p)
     normal_sentence =
-        head spacesline? attribute (spacesline? body (spacesline? method)?)? --HEAD_ATTRIBUTE_SENTENCE
-        | head (spacesline body (spacesline? method)?)? &(newline_required | end) --HEAD_ONLY_SENTENCE
-        | ~"#" (attribute spacesline?)? body (spacesline? method)? --IMPLICIT_HEAD_SENTENCE
+        head spacesline? attribute (spacesline? body (spacesline? method)?)? &(spacesline?  ("\n" | end)) --HEAD_ATTRIBUTE_SENTENCE
+        | head (spacesline body (spacesline? method)?)? &(spacesline?  ("\n" | end)) --HEAD_ONLY_SENTENCE
+        | ~"#" (attribute spacesline?)? body (spacesline? method)? &(spacesline?  ("\n" | end)) --IMPLICIT_HEAD_SENTENCE
 
     table_row = "|" (body "|")+
     table_sentence =
