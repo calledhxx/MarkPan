@@ -62,8 +62,12 @@ MarkPan {
     attribute_item_key = attribute_item_key_char (spacesline? attribute_item_key_char)*
     attribute_item_value = attribute_item_value_char (spacesline? attribute_item_value_char)*
     attribute_item =  attribute_item_key free? "=" free? attribute_item_value
-    attribute_array = attribute_item (free? "," free? attribute_item)*
-    attribute = "{" free? attribute_array? free? "}"
+    attribute_item_array = attribute_item (free? "," free? attribute_item)*
+
+    attribute_quick_match_char = ~(whitespaceless | "}" | ",") any
+    attribute_quick_match = attribute_quick_match_char (spacesline? attribute_quick_match_char)*
+    attribute_quick_match_array = attribute_quick_match (free? "," free? attribute_quick_match)*
+    attribute = "{" free? (attribute_item_array | attribute_quick_match_array)? free? "}"
 
     table_item = body
     table_attribute = ("l" | "c" | "r") ("t" | "c" | "b")
