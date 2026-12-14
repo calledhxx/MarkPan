@@ -68,19 +68,21 @@ MarkPan {
     table_item = body
     table_attribute = ("l" | "c" | "r") ("t" | "c" | "b")
     table_newline_require = spacesline? "\n" spacesline?
+    table_row_end = &(spacesline? ("\n" | end))
+    table_end = ~(table_newline_require "|")
 
-    horizontal_table_item_row = "|" (spacesline? table_item spacesline? "|")+
-    horizontal_table_attribute_row = "|" (spacesline? table_attribute spacesline? "|")+
+    horizontal_table_item_row = "|" (spacesline? table_item spacesline? "|")+ table_row_end
+    horizontal_table_attribute_row = "|" (spacesline? table_attribute spacesline? "|")+ table_row_end
     horizontal_table =
         horizontal_table_item_row table_newline_require horizontal_table_attribute_row
-        (table_newline_require horizontal_table_item_row)*
+        (table_newline_require horizontal_table_item_row)* table_end
 
     vertical_table_row =
         "|" spacesline? table_item spacesline? "|" spacesline? table_attribute spacesline? "|"
-        (spacesline? table_item spacesline? "|")*
-    vertical_table = vertical_table_row (table_newline_require vertical_table_row)*
+        (spacesline? table_item spacesline? "|")* table_row_end
+    vertical_table = vertical_table_row (table_newline_require vertical_table_row)* table_end
 
-    table_sentence = vertical_table | horizontal_table
+    table_sentence = (attribute table_newline_require)? (vertical_table | horizontal_table)
 
     normal_sentence =
         head spacesline? attribute spacesline? body --FULL_SENTENCE
