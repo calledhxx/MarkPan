@@ -55,7 +55,7 @@ MarkPan {
         ">" spacesline? manner spacesline content --MANNER_METHOD
         | ">" spacesline? content --IMPLICIT_METHOD
     body = content (spacesline? method)?
-    head = "head" | "h" | "paragraph" | "p" | "image" | "i"
+    head = "head" | "h" | "paragraph" | "p" | "image" | "img"
 
     attribute_item_key_char = ~(whitespaceless | "=" | "}" | ",") any
     attribute_item_value_char = ~(whitespaceless | "}" | ",") any
