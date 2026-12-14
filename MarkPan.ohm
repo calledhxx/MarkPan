@@ -1,118 +1,95 @@
 MarkPan {
     document =
-        document_area newline_required content_area free? end
+        free? document_setting_array free? end --DOCUMENT_SETTING_ONLY
+        | free? (document_setting_array newline_require)? section_array free? end --NORMAL
+        | free? end --NOTHING
 
+    //whitespace
     spacesline = (" " | "\t")+
-    newlines = "\n"+
     free = (" " | "\t" | "\n")+
+    newline_require = spacesline? "\n" free?
 
-    newline_required = spacesline? "\n" free?
+    whitespaceless = " " | "\t" | "\n"
 
-    // 純字組
-    word_normal = (letter | digit | "_")+
-    word_symbol = (
-        "!" | "$" | "#" | "%" | "^" | "&" |
-        "*" | "(" | ")" | "+" | "{" | "}" |
-        ";" | "." | "," | "/" |
-        "<" | "=" | "?" | "`" | ":" |
-        "|" | "~" | "[" | "]" | "-" | "@"
-        )+
-    word_escape = "\\" ("\\" | ">" | word_normal)
-    word = word_escape | word_normal | word_symbol
+    //document settings
+    document_setting_key_char = ~(whitespaceless | "=") any
+    document_setting_value_char = ~whitespaceless any
 
-    no_stars_word_symbol = (
-            "!" | "$" | "#" | "%" | "^" | "&" |
-            "(" | ")" | "+" | "{" | "}" |
-            ";" | "." | "," | "/" |
-            "<" | "=" | "?" | "`" | ":" |
-            "|" | "~" | "[" | "]" | "-" | "@"
-            )+
-    no_stars_word_escape = "\\" ("\\" | ">" | "*" | word_normal)
-    no_stars_word = no_stars_word_escape | word_normal | no_stars_word_symbol
+    document_setting_key = document_setting_key_char (spacesline? document_setting_key_char)*
+    document_setting_value = document_setting_value_char (spacesline? document_setting_value_char)*
 
-    // 有空格的純字組
-    raw_normal = word_normal (spacesline word_normal)*
-    raw_symbol = word_symbol (spacesline word_symbol)*
-    raw = word (spacesline? word)*
-    no_stars_raw = no_stars_word (spacesline? no_stars_word)*
+    document_setting_item = "&" spacesline? document_setting_key spacesline? "=" spacesline? document_setting_value
+    document_setting_array = document_setting_item (newline_require document_setting_item)*
 
-    value_quick_match =
-        "red" |
-        "orange" |
-        "yellow" |
-        "green" |
-        "blue" |
-        "purple" |
-        "white" |
-        "black" |
-        "auto"
+    //section
+    section_claim_name_char = ~whitespaceless any
+    section_claim_name = section_claim_name_char (spacesline? section_claim_name_char)*
+    section_claim = "#" spacesline? section_claim_name
 
-    value_number = "-"? digit+
-    value_float = "-"? digit* "." digit+
-    value_string = "\"" ("\\\"" | "\\\\" | ~("\n" | "\"" | "\\") any)* "\""
+    raw_char = ~(whitespaceless | ">" | "*" | "\"" | "\\" | "(" | ")" | "|") any | "\\*" | "\\\"" | "\\\\" | "\\>" | "\\(" | "\\)" | "\\|"
+    raw_fragment = raw_char+
 
-    value_dimension_unit = "px" | "%"
-    value_dimension = (value_float | value_number) value_dimension_unit
+    string_char = ~("\n" | "\"" | "\\" ) any | "\\\"" | "\\\\"
+    string_fragment = "\"" string_char* "\""
 
-    value =
-        value_quick_match --VALUE_QUICK_MATCH
-        | value_string --VALUE_STRING
-        | value_dimension --VALUE_DIMENSION
-        | value_float --VALUE_FLOAT
-        | value_number --VALUE_NUMBER
+    starless_char = ~("\n" | "*" | "\\" | "(" | ")") any | "\\*" | "\\\\" | "\\(" | "\\)"
+    italic_fragment = "*" starless_char* "*"
+    bold_fragment = "**" starless_char* "**"
+    italic_bold_fragment = "***" starless_char* "***"
 
-    document_setting_name = "document" | "title"
-    document_setting = "&" spacesline? document_setting_name spacesline? "=" spacesline? (raw | value_string)
+    child_body_fragment = "(" spacesline? body spacesline? ")"
 
-    document_area = document_setting (newline_required document_setting)*
+    fragment =
+        string_fragment
+        | italic_bold_fragment
+        | bold_fragment
+        | italic_fragment
+        | child_body_fragment
+        | raw_fragment
+        | "*" | "\""
 
-    section_claim = "#" spacesline? raw_normal
+    content = fragment (spacesline? fragment)*
 
-    head =
-        "head" | "h" |
-        "paragraph" | "p" |
-        "image" | "img"
-
-    attribute_item = word_normal free? "=" free? value
-
-    attribute_item_array = attribute_item (free? "," free? attribute_item)*
-
-    attribute = "{" free? attribute_item_array free? "}"
-
-    italic_bold_fragment = "***" spacesline? no_stars_raw spacesline? "***"
-    bold_fragment = "**" spacesline? no_stars_raw spacesline? "**"
-    italic_fragment = "*" spacesline? no_stars_raw spacesline? "*"
-    value_string_fragment = value_string
-    raw_fragment = no_stars_word | "*"
-
-    fragment = value_string_fragment | italic_bold_fragment | bold_fragment | italic_fragment | raw_fragment
-
-    body = fragment (spacesline? fragment)*
-
-    manner = "copy" | "link" | "preview"
-
-    // 空 manner 表隱式 link
+    manner = "link" | "preview" | "copy"
     method =
-        ">" spacesline? manner spacesline body --MANNER_METHOD
-        | ">" spacesline? body --IMPLICIT_MANNER_METHOD
+        ">" spacesline? manner spacesline content --MANNER_METHOD
+        | ">" spacesline? content --IMPLICIT_METHOD
+    body = content (spacesline? method)?
+    head = "head" | "h" | "paragraph" | "p" | "image" | "i"
 
+    attribute_item_key_char = ~(whitespaceless | "=" | "}" | ",") any
+    attribute_item_value_char = ~(whitespaceless | "}" | ",") any
+    attribute_item_key = attribute_item_key_char (spacesline? attribute_item_key_char)*
+    attribute_item_value = attribute_item_value_char (spacesline? attribute_item_value_char)*
+    attribute_item =  attribute_item_key free? "=" free? attribute_item_value
+    attribute_array = attribute_item (free? "," free? attribute_item)*
+    attribute = "{" free? attribute_array? free? "}"
 
-    // 空 head 表隱式 paragraph (p)
+    table_item = body
+    table_attribute = ("l" | "c" | "r") ("t" | "c" | "b")
+    table_newline_require = spacesline? "\n" spacesline?
+
+    horizontal_table_item_row = "|" (spacesline? table_item spacesline? "|")+
+    horizontal_table_attribute_row = "|" (spacesline? table_attribute spacesline? "|")+
+    horizontal_table =
+        horizontal_table_item_row table_newline_require horizontal_table_attribute_row
+        (table_newline_require horizontal_table_item_row)*
+
+    vertical_table_row =
+        "|" spacesline? table_item spacesline? "|" spacesline? table_attribute spacesline? "|"
+        (spacesline? table_item spacesline? "|")*
+    vertical_table = vertical_table_row (table_newline_require vertical_table_row)*
+
+    table_sentence = vertical_table | horizontal_table
+
     normal_sentence =
-        head spacesline? attribute (spacesline? body (spacesline? method)?)? &(spacesline?  ("\n" | end)) --HEAD_ATTRIBUTE_SENTENCE
-        | head (spacesline body (spacesline? method)?)? &(spacesline?  ("\n" | end)) --HEAD_ONLY_SENTENCE
-        | ~"#" (attribute spacesline?)? body (spacesline? method)? &(spacesline?  ("\n" | end)) --IMPLICIT_HEAD_SENTENCE
-
-    table_row = "|" (body "|")+
-    table_sentence =
-
-    // section_content =
-    //     (table_sentence | normal_sentence)
-    //     (newline_required (table_sentence | normal_sentence))*
-
-    section_content = normal_sentence (newline_required normal_sentence)*
-
-    section = section_claim (newline_required section_content)?
-
-    content_area = section (newline_required section)*
+        head spacesline? attribute spacesline? body --FULL_SENTENCE
+        | head (spacesline body | &(spacesline? ("\n" | end ))) --HEAD_SENTENCE
+        | ~"#" (attribute spacesline?)? body --IMPLICIT_SENTENCE
+    sentence = table_sentence | normal_sentence
+    section_content = sentence (newline_require sentence)*
+    section =
+        section_claim (newline_require section_content)? --CLAIM_SENTENCE
+        | section_content --CONTENT_SENTENCE
+    section_array = section (newline_require section)*
 }
