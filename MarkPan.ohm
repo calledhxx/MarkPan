@@ -55,21 +55,30 @@ MarkPan {
         ">" spacesline? manner spacesline content --MANNER_METHOD
         | ">" spacesline? content --IMPLICIT_METHOD
     body = content (spacesline? method)?
-    head = "head" | "h" | "paragraph" | "p" | "image" | "img"
+    head = "head" | "h" | "paragraph" | "p" | "image" | "img" | "break" | "br"
 
     attribute_item_key_char = ~(whitespaceless | "=" | "}" | ",") any
-    attribute_item_value_char = ~(whitespaceless | "}" | ",") any
     attribute_item_key = attribute_item_key_char (spacesline? attribute_item_key_char)*
-    attribute_item_value = attribute_item_value_char (spacesline? attribute_item_value_char)*
+
+    value_string_char = ~("\n" | "\\" | "\"") any | "\\\"" | "\\\\"
+    value_string = "\"" value_string_char* "\""
+    value_integer = "-"? digit+
+    value_float = "-"? digit+ "." digit+
+    value_dimension_length = (value_float | value_integer) ("px" | "rem" | "vw" | "vh")
+    value_dimension_angle = (value_float | value_integer) ("deg" | "turn" | "rad")
+    value_percentage = (value_float | value_integer) "%"
+    value_dimension = value_percentage | value_dimension_angle | value_dimension_length
+    value = value_dimension | value_float | value_integer | value_string
+    attribute_item_value = value
     attribute_item =  attribute_item_key free? "=" free? attribute_item_value
     attribute_item_array = attribute_item (free? "," free? attribute_item)*
 
-    attribute_quick_match_char = ~(whitespaceless | "}" | ",") any
+    attribute_quick_match_char = ~(whitespaceless | "}" | "," | "=") any
     attribute_quick_match = attribute_quick_match_char (spacesline? attribute_quick_match_char)*
     attribute_quick_match_array = attribute_quick_match (free? "," free? attribute_quick_match)*
     attribute = "{" free? (attribute_item_array | attribute_quick_match_array)? free? "}"
 
-    table_item = body
+    table_item = normal_maintext
     table_attribute = ("l" | "c" | "r") ("t" | "c" | "b")
     table_newline_require = spacesline? "\n" spacesline?
     table_row_end = &(spacesline? ("\n" | end))
@@ -86,13 +95,15 @@ MarkPan {
         (spacesline? table_item spacesline? "|")* table_row_end
     vertical_table = vertical_table_row (table_newline_require vertical_table_row)* table_end
 
-    table_sentence = (attribute table_newline_require)? (vertical_table | horizontal_table)
+    table_maintext = (attribute table_newline_require)? (vertical_table | horizontal_table)
 
-    normal_sentence =
+    normal_maintext =
         head spacesline? attribute spacesline? body --FULL_SENTENCE
         | head (spacesline body | &(spacesline? ("\n" | end ))) --HEAD_SENTENCE
         | ~"#" (attribute spacesline?)? body --IMPLICIT_SENTENCE
-    sentence = table_sentence | normal_sentence
+    maintext = table_maintext | normal_maintext
+    attachment = "@" (table_newline_require? table_maintext | spacesline? normal_maintext)
+    sentence = attachment | maintext
     section_content = sentence (newline_require sentence)*
     section =
         section_claim (newline_require section_content)? --CLAIM_SENTENCE
