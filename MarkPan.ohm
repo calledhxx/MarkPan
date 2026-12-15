@@ -57,7 +57,7 @@ MarkPan {
     body = content (spacesline? method)?
     head = "head" | "h" | "paragraph" | "p" | "image" | "img" | "break" | "br"
 
-    attribute_item_key_char = ~(whitespaceless | "=" | "}" | ",") any
+    attribute_item_key_char = ~(whitespaceless | "=" | "}" | "," | "|") any
     attribute_item_key = attribute_item_key_char (spacesline? attribute_item_key_char)*
 
     value_string_char = ~("\n" | "\\" | "\"") any | "\\\"" | "\\\\"
@@ -73,7 +73,7 @@ MarkPan {
     attribute_item =  attribute_item_key free? "=" free? attribute_item_value
     attribute_item_array = attribute_item (free? "," free? attribute_item)*
 
-    attribute_quick_match_char = ~(whitespaceless | "}" | "," | "=") any
+    attribute_quick_match_char = ~(whitespaceless | "}" | "," | "=" | "|") any
     attribute_quick_match = attribute_quick_match_char (spacesline? attribute_quick_match_char)*
     attribute_quick_match_array = attribute_quick_match (free? "," free? attribute_quick_match)*
     attribute = "{" free? (attribute_item_array | attribute_quick_match_array)? free? "}"
@@ -99,7 +99,7 @@ MarkPan {
 
     normal_maintext =
         head spacesline? attribute spacesline? body --FULL_SENTENCE
-        | head (spacesline body | &(spacesline? ("\n" | end ))) --HEAD_SENTENCE
+        | head (spacesline body | &(spacesline? ("\n" | "|"| end ))) --HEAD_SENTENCE
         | ~"#" (attribute spacesline?)? body --IMPLICIT_SENTENCE
     maintext = table_maintext | normal_maintext
     attachment = "@" (table_newline_require? table_maintext | spacesline? normal_maintext)
