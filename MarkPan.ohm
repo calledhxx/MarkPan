@@ -122,10 +122,12 @@ MarkPan {
     
     list_maintext = order_list | unordered_list
 
+    implicit_normal_newline = spacesline? "\n" spacesline?
+
     normal_maintext =
-        head spacesline? attribute spacesline? body --FULL_SENTENCE
-        | head (spacesline body | &(spacesline? ("\n" | "|"| end ))) --HEAD_SENTENCE
-        | ~"#" (attribute spacesline?)? body --IMPLICIT_SENTENCE
+        head spacesline? attribute spacesline? body --FULL_NORMAL
+        | head (spacesline body | &(spacesline? ("\n" | "|"| end ))) --HEAD_NORMAL
+        | ~"#" (attribute spacesline?)? body (implicit_normal_newline body)* --IMPLICIT_NORMAL
     maintext = table_maintext | list_maintext | blockquote_maintext | normal_maintext
     attachment = "@" (table_newline_require table_maintext | spacesline? (list_maintext | blockquote_maintext | normal_maintext))
     sentence = attachment | maintext
