@@ -26,7 +26,7 @@ MarkPan {
     section_claim_name = section_claim_name_char (spacesline? section_claim_name_char)*
     section_claim = "#" spacesline? section_claim_name
 
-    raw_char = ~(whitespaceless | ">" | "*" | "\"" | "\\" | "(" | ")" | "|") any | "\\*" | "\\\"" | "\\\\" | "\\>" | "\\(" | "\\)" | "\\|"
+    raw_char = ~(whitespaceless | "->" | "`" | "==" | "*" | "\"" | "\\" | "(" | ")" | "|") any | "\\`" | "\\*" | "\\\"" | "\\\\" | "\\(" | "\\)" | "\\|"
     raw_fragment = raw_char+
 
     string_char = ~("\n" | "\"" | "\\" ) any | "\\\"" | "\\\\"
@@ -37,6 +37,21 @@ MarkPan {
     bold_fragment = "**" starless_char* "**"
     italic_bold_fragment = "***" starless_char* "***"
 
+
+    for_highlighter_fragment =  string_fragment
+        | italic_bold_fragment
+        | bold_fragment
+        | italic_fragment
+        | code_fragment
+        | child_body_fragment
+        | raw_fragment
+        | "*" | "\""  | "`"
+    for_highlighter_content = for_highlighter_fragment (spacesline? for_highlighter_fragment)*
+    highlighter_fragment = "==" spacesline? for_highlighter_content spacesline? "=="
+
+    code_char = ~("`" | "\n" | "\\") any | "\\\\" | "\\`"
+    code_fragment = "`" code_char* "`"
+
     child_body_fragment = "(" spacesline? body spacesline? ")"
 
     fragment =
@@ -44,16 +59,18 @@ MarkPan {
         | italic_bold_fragment
         | bold_fragment
         | italic_fragment
+        | code_fragment
+        | highlighter_fragment
         | child_body_fragment
         | raw_fragment
-        | "*" | "\""
+        | "*" | "\"" | "==" | "`"
 
     content = fragment (spacesline? fragment)*
 
     manner = "link" | "preview" | "copy"
     method =
-        ">" spacesline? manner spacesline content --MANNER_METHOD
-        | ">" spacesline? content --IMPLICIT_METHOD
+        "->" spacesline? manner spacesline content --MANNER_METHOD
+        | "->" spacesline? content --IMPLICIT_METHOD
     body = content (spacesline? method)?
     head = "head" | "hr" | "h" | "paragraph" | "p" | "image" | "img" | "br"
 
@@ -97,12 +114,20 @@ MarkPan {
 
     table_maintext = (attribute table_newline_require)? (vertical_table | horizontal_table)
 
+    blockquote_maintext = ">" (table_newline_require table_maintext | spacesline? (list_maintext | blockquote_maintext | normal_maintext))
+
+    order_list = "." spacesline (list_maintext | body)
+
+    unordered_list = "-" spacesline (list_maintext | body)
+    
+    list_maintext = order_list | unordered_list
+
     normal_maintext =
         head spacesline? attribute spacesline? body --FULL_SENTENCE
         | head (spacesline body | &(spacesline? ("\n" | "|"| end ))) --HEAD_SENTENCE
         | ~"#" (attribute spacesline?)? body --IMPLICIT_SENTENCE
-    maintext = table_maintext | normal_maintext
-    attachment = "@" (table_newline_require? table_maintext | spacesline? normal_maintext)
+    maintext = table_maintext | list_maintext | blockquote_maintext | normal_maintext
+    attachment = "@" (table_newline_require table_maintext | spacesline? (list_maintext | blockquote_maintext | normal_maintext))
     sentence = attachment | maintext
     section_content = sentence (newline_require sentence)*
     section =
