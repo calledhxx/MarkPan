@@ -95,26 +95,19 @@ MarkPan {
     attribute_quick_match_array = attribute_quick_match (free? "," free? attribute_quick_match)*
     attribute = "{" free? (attribute_item_array | attribute_quick_match_array)? free? "}"
 
-    table_item = normal_maintext
-    table_attribute = ("l" | "c" | "r") ("t" | "c" | "b")
     table_newline_require = spacesline? "\n" spacesline?
-    table_row_end = &(spacesline? ("\n" | end))
-    table_end = ~(table_newline_require "|")
+    table_item_scope = ("c" | "r") "g"?
+    table_item_span =
+        "c" digit+ ("r" digit+)? --COLUMN
+        | "r" digit+ --ROW
+    table_item = ("!" table_item_scope spacesline)? ("#" table_item_span spacesline)? normal_maintext
+    table_line = "|" (spacesline? table_item spacesline? "|")+
 
-    horizontal_table_item_row = "|" (spacesline? table_item spacesline? "|")+ table_row_end
-    horizontal_table_attribute_row = "|" (spacesline? table_attribute spacesline? "|")+ table_row_end
-    horizontal_table =
-        horizontal_table_item_row table_newline_require horizontal_table_attribute_row
-        (table_newline_require horizontal_table_item_row)* table_end
+    table = table_line (table_newline_require table_line)*
 
-    vertical_table_row =
-        "|" spacesline? table_item spacesline? "|" spacesline? table_attribute spacesline? "|"
-        (spacesline? table_item spacesline? "|")* table_row_end
-    vertical_table = vertical_table_row (table_newline_require vertical_table_row)* table_end
+    table_maintext = (attribute table_newline_require?)? table
 
-    table_maintext = (attribute table_newline_require)? (vertical_table | horizontal_table)
-
-    blockquote_maintext = ">" (table_newline_require table_maintext | spacesline? (list_maintext | blockquote_maintext | normal_maintext))
+    blockquote_maintext = ">" (table_newline_require? table_maintext | spacesline? (list_maintext | blockquote_maintext | normal_maintext))
 
     order_list = "." spacesline (list_maintext | body)
 
@@ -129,7 +122,7 @@ MarkPan {
         | head (spacesline body | &(spacesline? ("\n" | "|"| end ))) --HEAD_NORMAL
         | ~"#" (attribute spacesline?)? body (implicit_normal_newline body)* --IMPLICIT_NORMAL
     maintext = table_maintext | list_maintext | blockquote_maintext | normal_maintext
-    attachment = "@" (table_newline_require table_maintext | spacesline? (list_maintext | blockquote_maintext | normal_maintext))
+    attachment = "@" (table_newline_require? table_maintext | spacesline? (list_maintext | blockquote_maintext | normal_maintext))
     sentence = attachment | maintext
     section_content = sentence (newline_require sentence)*
     section =
