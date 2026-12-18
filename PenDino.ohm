@@ -1,4 +1,4 @@
-MarkPan {
+PenDino {
     document =
         free? document_setting_array free? end --DOCUMENT_SETTING_ONLY
         | free? (document_setting_array newline_require)? section_array free? end --NORMAL
