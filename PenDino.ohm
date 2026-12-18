@@ -96,12 +96,13 @@ PenDino {
     attribute = "{" free? (attribute_item_array | attribute_quick_match_array)? free? "}"
 
     table_newline_require = spacesline? "\n" spacesline?
+    table_newline_space = spacesline? ("\n" spacesline?)?
     table_item_scope = ("c" | "r") "g"?
     table_item_span =
         "c" digit+ ("r" digit+)? --COLUMN
         | "r" digit+ --ROW
     table_item = ("!" table_item_scope spacesline)? ("#" table_item_span spacesline)? normal_maintext
-    table_line = "|" (spacesline? table_item spacesline? "|")+
+    table_line = "|" (table_newline_space table_item table_newline_space "|")+
 
     table = table_line (table_newline_require table_line)*
 

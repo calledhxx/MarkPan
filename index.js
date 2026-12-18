@@ -5,7 +5,7 @@ const { toAST } = require("ohm-js/extras")
 const PenDinoOhm = fs.readFileSync("PenDino.ohm", "utf-8")
 const grammar = ohm.grammar(PenDinoOhm)
 
-const content = fs.readFileSync("PenDino.mp", "utf-8")
+const content = fs.readFileSync("PenDino.pdn", "utf-8")
     .replaceAll("\r\n", "\n")
 
 const match = grammar.match(content)
