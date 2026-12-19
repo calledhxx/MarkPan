@@ -110,10 +110,13 @@ PenDino {
 
     blockquote_maintext = ">" (table_newline_require? table_maintext | spacesline? (list_maintext | blockquote_maintext | normal_maintext))
 
-    order_list = "." spacesline (list_maintext | body)
+    order_in_order =
+        "." order_list --NEW_SEQUENCE
+        | order_list --CONTINUE
+    order_list = "." spacesline (order_in_order | unordered_list | body)
 
     unordered_list = "-" spacesline (list_maintext | body)
-    
+
     list_maintext = order_list | unordered_list
 
     implicit_normal_newline = spacesline? "\n" spacesline?
@@ -127,7 +130,7 @@ PenDino {
     sentence = attachment | maintext
     section_content = sentence (newline_require sentence)*
     section =
-        section_claim (newline_require section_content)? --CLAIM_SENTENCE
-        | section_content --CONTENT_SENTENCE
+        section_claim (newline_require section_content)? --CLAIM_SECTION
+        | section_content --CONTENT_SECTION
     section_array = section (newline_require section)*
 }
